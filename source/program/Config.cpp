@@ -54,10 +54,12 @@ bool Config::init() {
         });
 
         std::string testPath = "ExlSD:/atmosphere/contents/" + lowerTid;
+        FileLogger::log("scan TID candidate: %s -> %s", tid, testPath.c_str());
         if (R_SUCCEEDED(nn::fs::OpenDirectory(&dh, testPath.c_str(), nn::fs::OpenDirectoryMode_Directory))) {
             nn::fs::CloseDirectory(dh);
             atmoPath = testPath;
             foundTid = tid;
+            FileLogger::log("matched atmosphere path: %s", atmoPath.c_str());
             break;
         }
     }
@@ -65,6 +67,7 @@ bool Config::init() {
     if (atmoPath.empty()) return false;
 
     modsDirectoryPath = atmoPath + "/romfs/mods";
+    FileLogger::log("modsDirectoryPath (scan root): %s", modsDirectoryPath.c_str());
     nn::fs::CreateDirectory(modsDirectoryPath.c_str());
     nn::fs::CreateDirectory("ExlSD:/DMLSwitchPort");
 

@@ -1,4 +1,5 @@
 #include "DatabaseLoader.hpp"
+#include "FileLogger.hpp"
 #include "lib.hpp"
 #include "fs.hpp"
 #include "patches.hpp"
@@ -112,6 +113,7 @@ constexpr char MAGIC = 0x01;
  */
 bool resolveModDatabaseFilePath(const libcxx_string& filePath, std::string& destFilePath) {
     std::string pathStr = filePath.c_str();
+    FileLogger::log("resolveModDatabaseFilePath in: %s", pathStr.c_str());
     const size_t magicIdx0 = pathStr.find(MAGIC);
     if (magicIdx0 == std::string::npos) return false;
 
@@ -129,6 +131,8 @@ bool resolveModDatabaseFilePath(const libcxx_string& filePath, std::string& dest
         destFilePath.replace(pos, 2, "/");
     }
 
+    FileLogger::log("resolveModDatabaseFilePath out: %s", destFilePath.c_str());
+
     return true;
 }
 
@@ -140,6 +144,7 @@ HOOK_DEFINE_TRAMPOLINE(ResolveFilePathObserverHook) {
         std::string destPathTmp;
 
         if (filePath && resolveModDatabaseFilePath(*filePath, destPathTmp)) {
+            FileLogger::log("ResolveFilePathObserverHook mapped file path to: %s", destPathTmp.c_str());
             // Check performance cache before hitting physical SD
             if (FastFileExists(destPathTmp)) {
                 if (destFilePath) {
@@ -175,6 +180,7 @@ void DatabaseLoader::initMdataMgr(const std::vector<std::string>& modRomDirector
     for (auto it = modRomDirectoryPaths.rbegin(); it != modRomDirectoryPaths.rend(); ++it) {
         std::string path;
         path += MAGIC; path += *it; path += MAGIC; path += "_";
+        FileLogger::log("initMdataMgr inject marker: %s", path.c_str());
         list->push_back(path.c_str());
     }
 }

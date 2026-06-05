@@ -137,6 +137,7 @@ void ModLoader::init() {
     // 1. Process mods based on the synchronized priority list
     for (const auto& modName : Config::priorityPaths) {
         std::string modDirectory = Config::modsDirectoryPath + "/" + modName;
+        FileLogger::log("priority mod scan path: %s", modDirectory.c_str());
         nn::fs::DirectoryHandle dh;
         if (R_SUCCEEDED(nn::fs::OpenDirectory(&dh, modDirectory.c_str(), nn::fs::OpenDirectoryMode_Directory))) {
             nn::fs::CloseDirectory(dh);
@@ -151,6 +152,7 @@ void ModLoader::init() {
     // 2. Convert physical SD paths to virtual RomFS paths for optimized loading
     for (auto& modDir : modDirectoryPaths) {
         std::string checkPath = modDir + "/rom";
+        FileLogger::log("rom presence check path: %s", checkPath.c_str());
 
         nn::fs::DirectoryHandle dh;
         if (R_SUCCEEDED(nn::fs::OpenDirectory(&dh, checkPath.c_str(), nn::fs::OpenDirectoryMode_Directory))) {
@@ -172,11 +174,33 @@ void ModLoader::init() {
 
     FileLogger::log("s_modRomPaths: %zu entries", s_modRomPaths.size());
 
+    /*
+     * TEMPORARY TESTING BLOCK
+     *
+     * This is disabled while debugging the Linux/Ryujinx path-loading crash.
+     * The base mod loader still builds `modDirectoryPaths` and resolves the
+     * virtual rom paths above. What is disabled here is only the extra
+     * DatabaseLoader / MdataMgr injection and the rom directory hook install.
+     *
+     * If the crash disappears with this block disabled, the bug is in the
+     * synthetic list injection or hook path, not in the mod path discovery.
+     */
+    /*
+     * TEMPORARY TEST BLOCK: hooks are commented out on purpose.
+     *
+     * Keep the path discovery and rom-path conversion above active.
+     * This block is only the game-internal injection/hook layer.
+     * Uncomment it again once we confirm whether the crash comes from
+     * the injected list or from the hook installation.
+     */
     // Initialize mod prefixes for the Database (MdataMgr)
     if (!s_modRomPaths.empty()) {
-        FileLogger::log("calling DatabaseLoader::initMdataMgr");
+        FileLogger::log("TEMP TEST: enabling DatabaseLoader::initMdataMgr for virtual rom paths:");
+        for (const auto& path : s_modRomPaths) {
+            FileLogger::log("  inject-candidate: %s", path.c_str());
+        }
         DatabaseLoader::initMdataMgr(s_modRomPaths);
-        InitRomDirectoryPathsHook::InstallAtOffset(ADDR_INIT_ROM_DIR);
+        // InitRomDirectoryPathsHook::InstallAtOffset(ADDR_INIT_ROM_DIR);
     } else {
         FileLogger::log("no rom paths, hooks NOT installed");
     }
