@@ -7,7 +7,8 @@
 LOAD_KIND := Module
 
 # Program you're targetting. Used to determine where to deploy your files.
-PROGRAM_ID := 0100801011c3e000
+# PROGRAM_ID := 0100801011c3e000
+PROGRAM_ID := 01001cc00fa1a000
 
 # Optional path to copy the final ELF to, for convenience.
 ELF_EXTRACT :=
@@ -38,4 +39,4 @@ FTP_USERNAME := anonymous
 FTP_PASSWORD :=
 
 # Settings for deploying to Ryu. Used by the deploy-ryu.sh script.
-RYU_PATH := /home/luigipizzolito/Documents/GitHub/Exlaunch-Hatsune-Miku-Switch-Plugin-Loader/deploy/
+RYU_PATH := /home/$(USER)/.config/Ryujinx
