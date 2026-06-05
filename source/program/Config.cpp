@@ -4,6 +4,7 @@
 #include "lib.hpp"
 #include "fs.hpp"
 #include <cstring>
+#include <cctype>
 #include <algorithm>
 #include <set>
 
@@ -47,7 +48,12 @@ bool Config::init() {
     const char* foundTid = nullptr;
     nn::fs::DirectoryHandle dh;
     for (const char* tid : possible_tids) {
-        std::string testPath = "ExlSD:/atmosphere/contents/" + std::string(tid);
+        std::string lowerTid = tid;
+        std::transform(lowerTid.begin(), lowerTid.end(), lowerTid.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+
+        std::string testPath = "ExlSD:/atmosphere/contents/" + lowerTid;
         if (R_SUCCEEDED(nn::fs::OpenDirectory(&dh, testPath.c_str(), nn::fs::OpenDirectoryMode_Directory))) {
             nn::fs::CloseDirectory(dh);
             atmoPath = testPath;
